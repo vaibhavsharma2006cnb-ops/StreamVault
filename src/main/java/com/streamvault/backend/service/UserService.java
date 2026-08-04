@@ -1,6 +1,7 @@
 package com.streamvault.backend.service;
 
 import com.streamvault.backend.dto.RegisterRequest;
+import com.streamvault.backend.dto.UserResponse;
 import com.streamvault.backend.entity.User;
 import com.streamvault.backend.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,12 +15,15 @@ public class UserService {
 
     public UserService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder) {
-
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
-    public User register(RegisterRequest request) {
+    public UserResponse register(RegisterRequest request) {
+
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            throw new RuntimeException("Email already exists");
+        }
 
         User user = new User();
 
@@ -28,6 +32,12 @@ public class UserService {
 
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        return new UserResponse(
+                savedUser.getId(),
+                savedUser.getName(),
+                savedUser.getEmail()
+        );
     }
 }

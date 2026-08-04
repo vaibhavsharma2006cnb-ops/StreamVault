@@ -1,10 +1,10 @@
 package com.streamvault.backend.controller;
 
 import com.streamvault.backend.dto.RegisterRequest;
-import com.streamvault.backend.entity.User;
+import com.streamvault.backend.dto.UserResponse;
 import com.streamvault.backend.service.UserService;
-import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/users")
@@ -17,7 +17,7 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public User register(@Valid @RequestBody RegisterRequest request) {
+    public UserResponse register(@Valid @RequestBody RegisterRequest request) {
 
         return userService.register(request);
 
