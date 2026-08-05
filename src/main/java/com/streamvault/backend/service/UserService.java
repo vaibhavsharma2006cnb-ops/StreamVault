@@ -1,5 +1,7 @@
 package com.streamvault.backend.service;
 
+import com.streamvault.backend.dto.LoginRequest;
+import com.streamvault.backend.dto.LoginResponse;
 import com.streamvault.backend.dto.RegisterRequest;
 import com.streamvault.backend.dto.UserResponse;
 import com.streamvault.backend.entity.User;
@@ -19,6 +21,7 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    
     public UserResponse register(RegisterRequest request) {
 
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
@@ -39,5 +42,17 @@ public class UserService {
                 savedUser.getName(),
                 savedUser.getEmail()
         );
+    }
+
+    public LoginResponse login(LoginRequest request) {
+
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new RuntimeException("Invalid password");
+        }
+
+        return new LoginResponse("Login Successful");
     }
 }
